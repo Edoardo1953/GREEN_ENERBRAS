@@ -454,6 +454,13 @@
                              "description":  "Paiement Capital Contribution",
                              "partner":  "Zaniboni Elisa",
                              "amount":  -20000.0
+                         },
+                         {
+                             "date":  "19/11/2026",
+                             "category":  "Frais bancaires",
+                             "description":  "Frais sur transfert",
+                             "partner":  "Banque de Luxembourg",
+                             "amount":  -6.0
                          }
                      ],
     "production":  [
@@ -989,7 +996,7 @@
                         "lng":  -35.255
                     }
                 ],
-    "lastUpdated":  "25/11/2026 15:41",
+    "lastUpdated":  "30/11/2026 09:02",
     "partners":  [
                      {
                          "detention":  0.38314176245210724,
