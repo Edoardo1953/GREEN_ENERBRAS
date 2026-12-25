@@ -45,9 +45,11 @@ const ThemeManager = {
     },
     apply(theme) {
         if (theme === 'light') {
+            document.documentElement.classList.add('theme-light');
             document.body.classList.add('theme-light');
             document.documentElement.setAttribute('data-theme', 'light');
         } else {
+            document.documentElement.classList.remove('theme-light');
             document.body.classList.remove('theme-light');
             document.documentElement.setAttribute('data-theme', 'dark');
         }
@@ -1040,30 +1042,50 @@ document.addEventListener('DOMContentLoaded', () => {
     // Mobile menu toggle & drawer handling
     const sidebar = document.querySelector('.sidebar');
     if (sidebar) {
+        const mobileHeaderBar = document.createElement('header');
+        mobileHeaderBar.className = 'mobile-header-bar';
+
         const hamburgerBtn = document.createElement('button');
+        hamburgerBtn.type = 'button';
         hamburgerBtn.className = 'mobile-menu-toggle';
         hamburgerBtn.setAttribute('aria-label', 'Toggle Navigation Menu');
+        hamburgerBtn.setAttribute('aria-expanded', 'false');
         hamburgerBtn.innerHTML = '<i class="fa-solid fa-bars"></i>';
-        document.body.appendChild(hamburgerBtn);
-
-        const backdrop = document.createElement('div');
-        backdrop.className = 'sidebar-backdrop';
-        document.body.appendChild(backdrop);
 
         const prefix = window.location.pathname.includes('/admin/') || window.location.pathname.includes('/user/') ? '../' : './';
         const mobileBrand = document.createElement('div');
         mobileBrand.className = 'mobile-brand';
         mobileBrand.innerHTML = `<img src="${prefix}admin/Loghi/Logo Green Enerbras 01.png" alt="GREEN ENERBRAS">`;
-        document.body.appendChild(mobileBrand);
+
+        mobileHeaderBar.appendChild(hamburgerBtn);
+        mobileHeaderBar.appendChild(mobileBrand);
+        document.body.appendChild(mobileHeaderBar);
+
+        const backdrop = document.createElement('div');
+        backdrop.className = 'sidebar-backdrop';
+        document.body.appendChild(backdrop);
+
+        const sidebarCloseBtn = document.createElement('button');
+        sidebarCloseBtn.type = 'button';
+        sidebarCloseBtn.className = 'sidebar-mobile-close';
+        sidebarCloseBtn.setAttribute('aria-label', 'Chiudi menu');
+        sidebarCloseBtn.innerHTML = '<i class="fa-solid fa-xmark"></i>';
+        sidebar.insertBefore(sidebarCloseBtn, sidebar.firstChild);
 
         const closeSidebar = () => {
             sidebar.classList.remove('open');
             backdrop.classList.remove('active');
+            document.body.classList.remove('mobile-menu-open');
+            hamburgerBtn.innerHTML = '<i class="fa-solid fa-bars"></i>';
+            hamburgerBtn.setAttribute('aria-expanded', 'false');
         };
 
         const openSidebar = () => {
             sidebar.classList.add('open');
             backdrop.classList.add('active');
+            document.body.classList.add('mobile-menu-open');
+            hamburgerBtn.innerHTML = '<i class="fa-solid fa-xmark"></i>';
+            hamburgerBtn.setAttribute('aria-expanded', 'true');
         };
 
         hamburgerBtn.addEventListener('click', (e) => {
@@ -1075,10 +1097,21 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
 
+        sidebarCloseBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            closeSidebar();
+        });
+
         backdrop.addEventListener('click', closeSidebar);
 
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && sidebar.classList.contains('open')) {
+                closeSidebar();
+            }
+        });
+
         document.addEventListener('click', (e) => {
-            if (window.innerWidth <= 992 && !sidebar.contains(e.target) && !hamburgerBtn.contains(e.target)) {
+            if (window.innerWidth <= 992 && !sidebar.contains(e.target) && !mobileHeaderBar.contains(e.target)) {
                 closeSidebar();
             }
         });

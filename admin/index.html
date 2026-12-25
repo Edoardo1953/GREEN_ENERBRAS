@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="it">
 <head>
     <meta charset="UTF-8">
@@ -12,13 +12,13 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.0.0"></script>
     <!-- Custom CSS -->
-    <link rel="stylesheet" href="../style.css?v=310">
+    <link rel="stylesheet" href="../style.css?v=321">
 
     <link rel="manifest" href="../manifest.json">
     <link rel="apple-touch-icon" href="Loghi/Green Enerbras solo logo.png">
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
-    <script src="../auth.js?v=330"></script>
+    <script src="../auth.js?v=341"></script>
     <script src="../i18n.js?v=300"></script>
     <script>Auth.requireRole(['admin', 'partner', 'visitor']);</script>
 </head>
@@ -170,9 +170,9 @@
             <!-- Charts & Tables -->
             <section class="dashboard-grid" style="grid-template-columns: 1fr;">
                 <!-- Chart & Partners Table -->
-                <div class="glass-panel" style="display: flex; flex-direction: row; justify-content: space-between; align-items: flex-start; padding: 2rem; gap: 2rem; flex-wrap: wrap;">
+                <div class="glass-panel partners-split-panel" style="display: flex; flex-direction: row; justify-content: space-between; align-items: flex-start; padding: 2rem; gap: 2rem; flex-wrap: wrap;">
                     
-                    <div class="table-wrapper" style="flex: 1; min-width: 400px;">
+                    <div class="table-wrapper partners-table-col" style="flex: 1; min-width: 400px;">
                         <h2 style="margin-bottom: 1.5rem; text-align: left;" data-i18n="title_distribuzione_quote">Distribuzione Quote e Lista Investitori</h2>
                         <table class="data-table data-table-compact">
                             <thead>
@@ -193,7 +193,7 @@
                         </table>
                     </div>
 
-                    <div style="flex: 1; min-width: 350px; max-width: 500px; display: flex; flex-direction: column; align-items: center; justify-content: center;">
+                    <div class="partners-chart-col" style="flex: 1; min-width: 350px; max-width: 500px; display: flex; flex-direction: column; align-items: center; justify-content: center;">
                         <canvas id="detentionChart"></canvas>
                     </div>
                 </div>

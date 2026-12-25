@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="it">
 <head>
     <meta charset="UTF-8">
@@ -11,7 +11,7 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
-    <link rel="stylesheet" href="../style.css?v=310">
+    <link rel="stylesheet" href="../style.css?v=321">
 
     <link rel="manifest" href="../manifest.json">
     <link rel="apple-touch-icon" href="Loghi/Green Enerbras solo logo.png">
@@ -19,7 +19,7 @@
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-storage.js"></script>
     <script src="../shared/firebase_config.js"></script>
-    <script src="../auth.js?v=330"></script>
+    <script src="../auth.js?v=341"></script>
     <script>Auth.requireRole(['admin', 'partner', 'visitor']);</script>
     <!-- Leaflet CSS -->
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin=""/>
@@ -200,6 +200,23 @@
             background: linear-gradient(90deg, #10b981, #34d399);
             border-radius: 99px;
             transition: width 0.3s ease;
+        }
+        @media (max-width: 640px) {
+            .impianti-grid {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+            .impianto-card {
+                padding: 1.1rem;
+            }
+            .map-container {
+                height: 340px;
+            }
+            .upload-progress-box {
+                min-width: 0;
+                width: 90vw;
+                padding: 1.5rem;
+            }
         }
     </style>    <script src="../i18n.js?v=300"></script>
 </head>

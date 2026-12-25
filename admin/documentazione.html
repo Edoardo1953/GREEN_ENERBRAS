@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="it">
 <head>
     <meta charset="UTF-8">
@@ -11,13 +11,13 @@
 
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="../style.css?v=310">
+    <link rel="stylesheet" href="../style.css?v=321">
     
     <!-- Firebase SDKs v8 -->
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
     <!-- Auth Logic -->
-    <script src="../auth.js?v=330"></script>
+    <script src="../auth.js?v=341"></script>
     <!-- i18n Translation Logic -->
     <script src="../i18n.js?v=301"></script>
 
@@ -177,6 +177,32 @@
         /* Light mode adjustments */
         body.theme-light .doc-meta-pill {
             background: rgba(0, 0, 0, 0.04);
+        }
+        @media (max-width: 640px) {
+            .doc-big-card {
+                padding: 1.25rem;
+                min-height: auto;
+            }
+            .doc-logo-container {
+                height: 100px;
+                padding: 1rem;
+                margin-bottom: 1.15rem;
+            }
+            .doc-title {
+                font-size: 1.3rem;
+            }
+            .doc-desc {
+                font-size: 0.92rem;
+                margin-bottom: 1.15rem;
+            }
+            .doc-meta-pill {
+                padding: 0.7rem 0.9rem;
+                margin-bottom: 1.15rem;
+            }
+            .card-action-btn {
+                padding: 0.85rem 1rem;
+                font-size: 0.95rem;
+            }
         }
     </style>
 </head>
