@@ -630,8 +630,8 @@
                            "period":  "10/2026",
                            "id":  "4",
                            "plant":  "TRI002 e TRI002bis",
-                           "kwh":  0,
-                           "revenues":  0,
+                           "kwh":  10040,
+                           "revenues":  7228.13,
                            "client":  "JM EMPREENDIMENTOS",
                            "meter":  "7030869065"
                        },
@@ -641,6 +641,51 @@
                            "plant":  "TRI001 e TRI001bis",
                            "kwh":  10133,
                            "revenues":  7295.08,
+                           "client":  "SOMBRA FLORESTA",
+                           "meter":  "7030869294"
+                       },
+                       {
+                           "period":  "11/2026",
+                           "id":  "1",
+                           "plant":  "TRI007 e TRI007bis",
+                           "kwh":  6841,
+                           "revenues":  4931.34,
+                           "client":  "ARCO-IRIS",
+                           "meter":  "7030102643"
+                       },
+                       {
+                           "period":  "11/2026",
+                           "id":  "2",
+                           "plant":  "TRI003",
+                           "kwh":  5337,
+                           "revenues":  3847.18,
+                           "client":  "ARCO-IRIS",
+                           "meter":  "7031754431"
+                       },
+                       {
+                           "period":  "11/2026",
+                           "id":  "3",
+                           "plant":  "TRI008 e TRI008bis",
+                           "kwh":  11777,
+                           "revenues":  8489.46,
+                           "client":  "SAF HOSPEDAGENS",
+                           "meter":  "7030869049"
+                       },
+                       {
+                           "period":  "11/2026",
+                           "id":  "4",
+                           "plant":  "TRI002 e TRI002bis",
+                           "kwh":  11476,
+                           "revenues":  8272.48,
+                           "client":  "JM EMPREENDIMENTOS",
+                           "meter":  "7030869065"
+                       },
+                       {
+                           "period":  "11/2026",
+                           "id":  "5",
+                           "plant":  "TRI001 e TRI001bis",
+                           "kwh":  11609,
+                           "revenues":  8368.35,
                            "client":  "SOMBRA FLORESTA",
                            "meter":  "7030869294"
                        }
@@ -996,7 +1041,7 @@
                         "lng":  -35.255
                     }
                 ],
-    "lastUpdated":  "30/11/2026 09:02",
+    "lastUpdated":  "25/12/2026 14:55",
     "partners":  [
                      {
                          "detention":  0.38314176245210724,
@@ -1873,9 +1918,17 @@
                                 "period":  "10/2026",
                                 "periodCode":  "Oct-26",
                                 "tariff":  1.02847597,
-                                "inflation":  null,
+                                "inflation":  0.14,
                                 "tariffIndex":  108.99,
-                                "inflationIndex":  null
+                                "inflationIndex":  110.62
+                            },
+                            {
+                                "period":  "11/2026",
+                                "periodCode":  "Nov-26",
+                                "tariff":  1.02978655,
+                                "inflation":  0.36,
+                                "tariffIndex":  109.13,
+                                "inflationIndex":  111.02
                             }
                         ]
 };

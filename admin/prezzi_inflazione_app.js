@@ -10,6 +10,11 @@ document.addEventListener('DOMContentLoaded', () => {
         lastUpdatedEl.textContent = APP_DATA.lastUpdated;
     }
 
+    renderCosernPage(data);
+    syncMissingIpcaFromBCB(data);
+});
+
+function renderCosernPage(data) {
     // 1. Calculate & Populate KPIs
     if (data && data.length > 0) {
         const baseRow = data[0]; // Ago 2024
@@ -120,6 +125,9 @@ document.addEventListener('DOMContentLoaded', () => {
     // 3. Render Chart
     const ctx = document.getElementById('cosernInflationChart');
     if (ctx && data && data.length > 0) {
+        if (window.cosernChartInstance) {
+            window.cosernChartInstance.destroy();
+        }
         const labels = data.map(d => d.period);
         const tariffIndices = data.map(d => d.tariffIndex !== null && d.tariffIndex !== undefined ? Number(d.tariffIndex) : null);
         const inflationIndices = data.map(d => d.inflationIndex !== null && d.inflationIndex !== undefined ? Number(d.inflationIndex) : null);
@@ -249,7 +257,64 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
     }
-});
+}
+
+async function syncMissingIpcaFromBCB(data) {
+    if (!Array.isArray(data) || data.length === 0) return;
+    const hasMissing = data.some(r => r.inflation === null || r.inflation === undefined || isNaN(r.inflation));
+    if (!hasMissing) return;
+
+    try {
+        const resp = await fetch('https://api.bcb.gov.br/dados/serie/bcdata.sgs.433/dados/ultimos/20?formato=json');
+        if (!resp.ok) return;
+        const bcbItems = await resp.json();
+        if (!Array.isArray(bcbItems)) return;
+
+        const ipcaMap = {};
+        bcbItems.forEach(item => {
+            if (!item || !item.data || item.valor === undefined || item.valor === null) return;
+            const parts = String(item.data).trim().split('/');
+            if (parts.length !== 3) return;
+            const periodKey = `${parts[1]}/${parts[2]}`;
+            const val = Number(String(item.valor).trim().replace(',', '.'));
+            if (!isNaN(val)) {
+                ipcaMap[periodKey] = Number(val.toFixed(2));
+            }
+        });
+
+        let updated = false;
+        data.forEach(row => {
+            const isMissing = row.inflation === null || row.inflation === undefined || isNaN(row.inflation);
+            if (isMissing && Object.prototype.hasOwnProperty.call(ipcaMap, row.period)) {
+                row.inflation = ipcaMap[row.period];
+                updated = true;
+            }
+        });
+
+        if (!updated) return;
+
+        let currentIdx = 100.0;
+        let chainBroken = false;
+        data.forEach((row, idx) => {
+            const hasInfl = row.inflation !== null && row.inflation !== undefined && !isNaN(row.inflation);
+            if (hasInfl && !chainBroken) {
+                if (idx === 0) {
+                    currentIdx = 100.0;
+                } else {
+                    currentIdx = currentIdx * (1.0 + (Number(row.inflation) / 100.0));
+                }
+                row.inflationIndex = Number(currentIdx.toFixed(2));
+            } else {
+                chainBroken = true;
+                row.inflationIndex = null;
+            }
+        });
+
+        renderCosernPage(data);
+    } catch (err) {
+        // Offline or API temporarily unreachable: keep bundled data
+    }
+}
 
 // Export Excel Function
 function exportCosernExcel() {

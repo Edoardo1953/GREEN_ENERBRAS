@@ -1,4 +1,4 @@
-Add-Type -AssemblyName System.IO.Compression.FileSystem
+﻿Add-Type -AssemblyName System.IO.Compression.FileSystem
 
 function ToDouble([string]$val) {
     if (!$val) { return 0.0 }
@@ -345,6 +345,7 @@ function Get-CosernInflationData {
         "07/2026" = 0.07
         "08/2026" = -0.32
         "09/2026" = 0.82
+        "10/2026" = 0.14
     }
 
     # Optional: check COSERN_Prezzi_Energia_Definitivo.xlsx for any additional inflation data
@@ -429,6 +430,38 @@ function Get-CosernInflationData {
         } catch {
             Write-Host "Nota lettura COSERN Definitivo: $($_.Exception.Message)"
         }
+    }
+
+    # 1b. Automatic monthly IPCA sync from Banco Central do Brasil (IBGE SGS Series 433)
+    try {
+        [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
+        $startDateStr = (Get-Date).AddYears(-5).ToString('dd/MM/yyyy', [System.Globalization.CultureInfo]::InvariantCulture)
+        $endDateStr = (Get-Date).ToString('dd/MM/yyyy', [System.Globalization.CultureInfo]::InvariantCulture)
+        $bcbUrl = "https://api.bcb.gov.br/dados/serie/bcdata.sgs.433/dados?formato=json&dataInicial=$startDateStr&dataFinal=$endDateStr"
+        $bcbItems = Invoke-RestMethod -Uri $bcbUrl -TimeoutSec 10
+        $bcbCount = 0
+        $latestBcbPeriod = ""
+        if ($bcbItems) {
+            foreach ($item in $bcbItems) {
+                if ($item.data -and $null -ne $item.valor) {
+                    $parts = $item.data.ToString().Trim().Split('/')
+                    if ($parts.Count -eq 3) {
+                        $periodKey = "$($parts[1])/$($parts[2])"
+                        $valNum = 0.0
+                        if ([double]::TryParse($item.valor.ToString().Trim().Replace(',', '.'), [System.Globalization.NumberStyles]::Any, [System.Globalization.CultureInfo]::InvariantCulture, [ref]$valNum)) {
+                            $knownIpca[$periodKey] = [Math]::Round($valNum, 2)
+                            $bcbCount++
+                            $latestBcbPeriod = $periodKey
+                        }
+                    }
+                }
+            }
+        }
+        if ($bcbCount -gt 0) {
+            Write-Host "IPCA ufficiale IBGE/BCB aggiornato automaticamente online ($bcbCount mesi, ultimo: $latestBcbPeriod)."
+        }
+    } catch {
+        Write-Host "Avviso: impossibile scaricare IPCA online da BCB (uso dati locali): $($_.Exception.Message)"
     }
 
     # 2. Main Tariff Source: Controle_GD_TriStarOne.xlsx -> Foglio Preco (R$ x KWh) -> Colonna B (FATURA COSERN)
@@ -517,6 +550,7 @@ function Get-CosernInflationData {
         $result = @()
         $baseTariff = 0.0
         $currentInflationIndex = 100.0
+        $chainBroken = $false
 
         $rowNums = $rows.Keys | Where-Object { $_ -ge 2 } | Sort-Object
         
@@ -563,13 +597,15 @@ function Get-CosernInflationData {
             }
 
             $inflationIndex = $null
-            if ($hasInflation) {
+            if ($hasInflation -and (-not $chainBroken)) {
                 if ($result.Count -eq 0) {
                     $currentInflationIndex = 100.0
                 } else {
                     $currentInflationIndex = $currentInflationIndex * (1.0 + ($numInflation / 100.0))
                 }
                 $inflationIndex = [Math]::Round($currentInflationIndex, 2)
+            } else {
+                $chainBroken = $true
             }
 
             $result += [PSCustomObject]@{
