@@ -688,6 +688,51 @@
                            "revenues":  8368.35,
                            "client":  "SOMBRA FLORESTA",
                            "meter":  "7030869294"
+                       },
+                       {
+                           "period":  "12/2026",
+                           "id":  "1",
+                           "plant":  "TRI007 e TRI007bis",
+                           "kwh":  10893,
+                           "revenues":  7917.81,
+                           "client":  "ARCO-IRIS",
+                           "meter":  "7030102643"
+                       },
+                       {
+                           "period":  "12/2026",
+                           "id":  "2",
+                           "plant":  "TRI003",
+                           "kwh":  5803,
+                           "revenues":  4218.03,
+                           "client":  "ARCO-IRIS",
+                           "meter":  "7031754431"
+                       },
+                       {
+                           "period":  "12/2026",
+                           "id":  "3",
+                           "plant":  "TRI008 e TRI008bis",
+                           "kwh":  11058,
+                           "revenues":  8037.74,
+                           "client":  "SAF HOSPEDAGENS",
+                           "meter":  "7030869049"
+                       },
+                       {
+                           "period":  "12/2026",
+                           "id":  "4",
+                           "plant":  "TRI002 e TRI002bis",
+                           "kwh":  10695,
+                           "revenues":  7773.89,
+                           "client":  "JM EMPREENDIMENTOS",
+                           "meter":  "7030869065"
+                       },
+                       {
+                           "period":  "12/2026",
+                           "id":  "5",
+                           "plant":  "TRI001 e TRI001bis",
+                           "kwh":  10937,
+                           "revenues":  7949.79,
+                           "client":  "SOMBRA FLORESTA",
+                           "meter":  "7030869294"
                        }
                    ],
     "totalTarget":  281000,
@@ -1041,7 +1086,7 @@
                         "lng":  -35.255
                     }
                 ],
-    "lastUpdated":  "25/12/2026 15:21",
+    "lastUpdated":  "28/12/2026 18:15",
     "partners":  [
                      {
                          "detention":  0.38314176245210724,
@@ -1929,6 +1974,14 @@
                                 "inflation":  0.36,
                                 "tariffIndex":  109.13,
                                 "inflationIndex":  111.02
+                            },
+                            {
+                                "period":  "12/2026",
+                                "periodCode":  "Dec-26",
+                                "tariff":  1.0383874,
+                                "inflation":  null,
+                                "tariffIndex":  110.04,
+                                "inflationIndex":  null
                             }
                         ]
 };
