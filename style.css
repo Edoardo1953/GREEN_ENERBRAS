@@ -4005,5 +4005,179 @@ body.theme-light .btn-refresh-exchange:hover {
     }
 }
 
+/* ==========================================
+   Desktop Sidebar Collapse (Fullscreen Mode)
+   ========================================== */
+.btn-sidebar-collapse {
+    width: 100%;
+    margin-bottom: 0.9rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    padding: 0.48rem 0.8rem;
+    border-radius: 9px;
+    border: 1px solid rgba(16, 185, 129, 0.35);
+    background: rgba(16, 185, 129, 0.12);
+    color: #34d399;
+    font-size: 0.78rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.btn-sidebar-collapse:hover {
+    background: #10b981;
+    color: #ffffff;
+    border-color: #10b981;
+    box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+}
+
+body.theme-light .btn-sidebar-collapse {
+    background: #ffffff;
+    border-color: #cbd5e1;
+    color: #047857;
+}
+
+body.theme-light .btn-sidebar-collapse:hover {
+    background: #059669;
+    color: #ffffff;
+    border-color: #059669;
+}
+
+.topbar-left-group {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    min-width: 0;
+}
+
+/* Stacked 3-lines + "MENU" button (shown when sidebar is collapsed on desktop) */
+.btn-menu-hamburger {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    min-width: 46px;
+    height: 42px;
+    padding: 4px 8px;
+    border-radius: 9px;
+    border: 1.5px solid rgba(16, 185, 129, 0.65);
+    background: rgba(16, 185, 129, 0.14);
+    color: #34d399;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: all 0.18s ease;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+}
+
+.btn-menu-hamburger:hover {
+    background: #10b981;
+    color: #ffffff;
+    border-color: #10b981;
+    box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35);
+}
+
+.btn-menu-hamburger-floating {
+    position: fixed;
+    top: 1rem;
+    left: 1rem;
+    z-index: 1200;
+}
+
+.hamburger-lines {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    width: 20px;
+    height: 13px;
+}
+
+.hamburger-lines span {
+    display: block;
+    width: 100%;
+    height: 2.4px;
+    border-radius: 2px;
+    background: currentColor;
+}
+
+.hamburger-label {
+    font-size: 0.56rem;
+    font-weight: 800;
+    letter-spacing: 0.09em;
+    line-height: 1;
+    text-transform: uppercase;
+}
+
+body.theme-light .btn-menu-hamburger {
+    border-color: #047857;
+    background: #ecfdf5;
+    color: #047857;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+}
+
+body.theme-light .btn-menu-hamburger:hover {
+    background: #047857;
+    color: #ffffff;
+    border-color: #047857;
+}
+
+.landing-top-bar .btn-menu-hamburger {
+    background: rgba(15, 23, 42, 0.65);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    color: #34d399;
+    border-color: rgba(52, 211, 153, 0.7);
+}
+
+@media (min-width: 993px) {
+    .sidebar {
+        transition: width 0.26s ease, min-width 0.26s ease, max-width 0.26s ease, margin 0.26s ease, padding 0.26s ease, opacity 0.2s ease;
+    }
+
+    .sidebar .logo {
+        margin-bottom: 0.85rem !important;
+    }
+
+    html.sidebar-collapsed .sidebar,
+    body.sidebar-collapsed .sidebar {
+        width: 0 !important;
+        min-width: 0 !important;
+        max-width: 0 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        border: none !important;
+        box-shadow: none !important;
+        opacity: 0 !important;
+        pointer-events: none !important;
+        overflow: hidden !important;
+    }
+
+    html.sidebar-collapsed .main-content,
+    body.sidebar-collapsed .main-content {
+        max-width: 100% !important;
+        width: 100% !important;
+    }
+
+    html.sidebar-collapsed .btn-menu-hamburger,
+    body.sidebar-collapsed .btn-menu-hamburger {
+        display: inline-flex;
+    }
+}
+
+@media (max-width: 992px) {
+    .btn-sidebar-collapse,
+    .btn-menu-hamburger {
+        display: none !important;
+    }
+
+    .topbar-left-group {
+        width: 100%;
+    }
+}
+
 
 

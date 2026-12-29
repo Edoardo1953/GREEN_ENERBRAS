@@ -86,12 +86,186 @@ const ThemeManager = {
     } catch(e) {}
 })();
 
+// Immediate early sidebar collapsed execution before DOM load (desktop only)
+(function() {
+    try {
+        if (window.innerWidth > 992 && localStorage.getItem('green_enerbras_sidebar_collapsed') === '1') {
+            document.documentElement.classList.add('sidebar-collapsed');
+            if (document.body) {
+                document.body.classList.add('sidebar-collapsed');
+            } else {
+                document.addEventListener('DOMContentLoaded', () => {
+                    document.body.classList.add('sidebar-collapsed');
+                });
+            }
+        }
+    } catch(e) {}
+})();
+
+// ==========================================
+// Sidebar Collapse Manager (Fullscreen Mode)
+// ==========================================
+const SidebarManager = {
+    STORAGE_KEY: 'green_enerbras_sidebar_collapsed',
+    _reflowTimer: null,
+
+    isDesktop() {
+        return window.innerWidth > 992;
+    },
+
+    triggerReflow() {
+        try { window.dispatchEvent(new Event('resize')); } catch(e) {}
+        if (window._geLeafletMap && typeof window._geLeafletMap.invalidateSize === 'function') {
+            try { window._geLeafletMap.invalidateSize(); } catch(e) {}
+        }
+        clearTimeout(this._reflowTimer);
+        this._reflowTimer = setTimeout(() => {
+            try { window.dispatchEvent(new Event('resize')); } catch(e) {}
+            if (window._geLeafletMap && typeof window._geLeafletMap.invalidateSize === 'function') {
+                try { window._geLeafletMap.invalidateSize(); } catch(e) {}
+            }
+        }, 300);
+    },
+
+    updateTooltips() {
+        const collapseTip = (typeof t === 'function')
+            ? t('nav_collapse_menu_tip', 'Nascondi Menu (Schermo Intero)')
+            : 'Nascondi Menu (Schermo Intero)';
+        const expandTip = (typeof t === 'function')
+            ? t('nav_expand_menu_tip', 'Mostra Menu')
+            : 'Mostra Menu';
+
+        const collapseBtn = document.getElementById('btnCollapseSidebar');
+        if (collapseBtn) {
+            collapseBtn.title = collapseTip;
+            collapseBtn.setAttribute('aria-label', collapseTip);
+        }
+
+        const toggleBtn = document.getElementById('btnToggleSidebar');
+        if (toggleBtn) {
+            toggleBtn.title = expandTip;
+            toggleBtn.setAttribute('aria-label', expandTip);
+        }
+    },
+
+    setCollapsed(collapsed, persist = true) {
+        const isCollapsed = Boolean(collapsed);
+        if (document.documentElement) {
+            document.documentElement.classList.toggle('sidebar-collapsed', isCollapsed);
+        }
+        if (document.body) {
+            document.body.classList.toggle('sidebar-collapsed', isCollapsed);
+        }
+
+        const toggleBtn = document.getElementById('btnToggleSidebar');
+        if (toggleBtn) {
+            toggleBtn.setAttribute('aria-expanded', String(!isCollapsed));
+        }
+
+        this.updateTooltips();
+
+        if (persist && this.isDesktop()) {
+            try {
+                localStorage.setItem(this.STORAGE_KEY, isCollapsed ? '1' : '0');
+            } catch(e) {}
+        }
+
+        this.triggerReflow();
+    },
+
+    init() {
+        const sidebar = document.querySelector('.sidebar');
+        if (!sidebar) return;
+
+        // 1. Inject collapse button at top of left sidebar (below .logo, above .nav-menu)
+        if (!document.getElementById('btnCollapseSidebar')) {
+            const collapseBtn = document.createElement('button');
+            collapseBtn.type = 'button';
+            collapseBtn.id = 'btnCollapseSidebar';
+            collapseBtn.className = 'btn-sidebar-collapse';
+            collapseBtn.title = 'Nascondi Menu (Schermo Intero)';
+            collapseBtn.setAttribute('aria-label', 'Nascondi Menu');
+            collapseBtn.innerHTML = '<i class="fa-solid fa-angles-left"></i> <span data-i18n="nav_collapse_menu">Riduci Menu</span>';
+            collapseBtn.addEventListener('click', () => {
+                SidebarManager.setCollapsed(true, true);
+            });
+
+            const logoEl = sidebar.querySelector('.logo');
+            if (logoEl && logoEl.parentNode === sidebar) {
+                logoEl.insertAdjacentElement('afterend', collapseBtn);
+            } else {
+                sidebar.insertBefore(collapseBtn, sidebar.firstChild);
+            }
+        }
+
+        // 2. Inject reopen stacked 3-lines + "MENU" button at top-left of first .topbar inside .main-content
+        if (!document.getElementById('btnToggleSidebar')) {
+            const toggleBtn = document.createElement('button');
+            toggleBtn.type = 'button';
+            toggleBtn.id = 'btnToggleSidebar';
+            toggleBtn.className = 'btn-menu-hamburger';
+            toggleBtn.title = 'Mostra Menu';
+            toggleBtn.setAttribute('aria-label', 'Mostra Menu');
+            toggleBtn.setAttribute('aria-expanded', 'true');
+            toggleBtn.innerHTML = '<span class="hamburger-lines" aria-hidden="true"><span></span><span></span><span></span></span><span class="hamburger-label">MENU</span>';
+            toggleBtn.addEventListener('click', () => {
+                const currentlyCollapsed = document.body.classList.contains('sidebar-collapsed')
+                    || document.documentElement.classList.contains('sidebar-collapsed');
+                SidebarManager.setCollapsed(!currentlyCollapsed, true);
+            });
+
+            const firstTopbar = document.querySelector('.main-content .topbar');
+            if (firstTopbar) {
+                const firstChildEl = firstTopbar.firstElementChild;
+                if (firstChildEl) {
+                    const leftGroup = document.createElement('div');
+                    leftGroup.className = 'topbar-left-group';
+                    firstTopbar.insertBefore(leftGroup, firstChildEl);
+                    leftGroup.appendChild(toggleBtn);
+                    leftGroup.appendChild(firstChildEl);
+                } else {
+                    firstTopbar.insertBefore(toggleBtn, firstTopbar.firstChild);
+                }
+            } else {
+                toggleBtn.classList.add('btn-menu-hamburger-floating');
+                document.body.appendChild(toggleBtn);
+            }
+        }
+
+        // 3. Apply saved state on desktop
+        let savedCollapsed = false;
+        try {
+            savedCollapsed = this.isDesktop() && localStorage.getItem(this.STORAGE_KEY) === '1';
+        } catch(e) {}
+        this.setCollapsed(savedCollapsed, false);
+
+        // 4. Refresh tooltips when language changes
+        window.addEventListener('languageChanged', () => {
+            this.updateTooltips();
+        });
+    }
+};
+
+window.SidebarManager = SidebarManager;
+window.collapseSidebar = function() {
+    SidebarManager.setCollapsed(true, true);
+};
+window.expandSidebar = function() {
+    SidebarManager.setCollapsed(false, true);
+};
+window.toggleSidebar = function() {
+    const currentlyCollapsed = document.body.classList.contains('sidebar-collapsed')
+        || document.documentElement.classList.contains('sidebar-collapsed');
+    SidebarManager.setCollapsed(!currentlyCollapsed, true);
+};
+
 const DEFAULT_PAGE_VISIBILITY = {
     produzione: true,
     vendite: true,
     impianti: true,
     documentazione: true,
     media: true,
+    tristar_app: false,
     reporting: true,
     tristar: true,
     azionariato: false,
@@ -119,6 +293,7 @@ function getPageKeyFromElement(el) {
     if (href.includes('documentazione.html') || i18n === 'nav_documentazione' || innerI18n === 'nav_documentazione' || text.includes('documentazione')) return 'documentazione';
     if (href.includes('media.html') || i18n === 'nav_media' || innerI18n === 'nav_media' || text.includes('foto & video') || text.includes('photo & video')) return 'media';
     if (href.includes('reporting.html') || i18n === 'nav_reporting' || innerI18n === 'nav_reporting' || text.includes('reporting')) return 'reporting';
+    if (href.includes('tristar-scp-6ek9.vercel.app') || href.includes('tristar_app.html') || i18n === 'nav_tristar_app' || innerI18n === 'nav_tristar_app' || text.includes('app tri star') || text.includes('tri star app')) return 'tristar_app';
     if (href.includes('tristar.html') || i18n === 'nav_tristar' || innerI18n === 'nav_tristar' || text.includes('tri star')) return 'tristar';
     if (href.includes('banca.html') || i18n === 'nav_conto' || innerI18n === 'nav_conto' || text.includes('conto bancario')) return 'banca';
     if (href.includes('aml.html') || i18n === 'nav_aml' || innerI18n === 'nav_aml' || text.includes('aml')) return 'aml';
@@ -137,6 +312,7 @@ function getCurrentPageKey() {
     if (path.includes('documentazione.html')) return 'documentazione';
     if (path.includes('media.html')) return 'media';
     if (path.includes('reporting.html')) return 'reporting';
+    if (path.includes('tristar_app.html')) return 'tristar_app';
     if (path.includes('tristar.html')) return 'tristar';
     if (path.includes('banca.html')) return 'banca';
     if (path.includes('aml.html')) return 'aml';
@@ -179,6 +355,7 @@ function showToastNotification(pageKey, isVisible) {
         'documentazione': 'Documentazione',
         'reporting': 'Documentazione GREEN_ENERBRAS',
         'tristar': 'Documentazione TRI STAR',
+        'tristar_app': 'App Tri Star SCP',
         'strumenti': 'Strumenti',
         'risultati': 'Risultati'
     };
@@ -386,6 +563,28 @@ const Auth = {
         window.location.href = prefix + 'index.html';
     },
 
+    openTriStarApp(event) {
+        if (event) {
+            try { event.preventDefault(); } catch(e) {}
+        }
+        const url = 'https://tristar-scp-6ek9.vercel.app/';
+        try {
+            if (window._triStarAppWin && !window._triStarAppWin.closed) {
+                window._triStarAppWin.focus();
+                return false;
+            }
+            const win = window.open(url, 'TriStarSCPApp');
+            if (win) {
+                window._triStarAppWin = win;
+                try { win.focus(); } catch(e) {}
+                return false;
+            }
+        } catch (e) {
+            console.warn('Errore apertura App Tri Star:', e);
+        }
+        return true;
+    },
+
     initVisibilityListener() {
         if (!db) return;
         try {
@@ -432,7 +631,7 @@ const Auth = {
                 event.stopPropagation();
             } catch(e) {}
         }
-        if (!pageKey || pageKey === 'azionariato') return false;
+        if (!pageKey || pageKey === 'azionariato' || pageKey === 'tristar_app') return false;
 
         // Anti-bounce guard
         window._lastToggleTimes = window._lastToggleTimes || {};
@@ -790,7 +989,7 @@ const Auth = {
             if (!pageKey) return;
             
             btn.setAttribute('data-page', pageKey);
-            if (isUser || pageKey === 'azionariato') {
+            if (isUser || pageKey === 'azionariato' || pageKey === 'tristar_app') {
                 btn.style.setProperty('display', 'none', 'important');
             } else {
                 btn.style.setProperty('display', 'inline-flex', 'important');
@@ -820,8 +1019,8 @@ const Auth = {
             const pageKey = row.getAttribute('data-page') || getPageKeyFromElement(row.querySelector('a'));
             if (pageKey && pageKey !== 'my_report') {
                 if (isUser) {
-                    // Azionariato (LPs) admin view MUST NEVER be shown in menu for Users
-                    if (pageKey === 'azionariato') {
+                    // Azionariato (LPs) admin view and App Tri Star MUST NEVER be shown in menu for Users
+                    if (pageKey === 'azionariato' || pageKey === 'tristar_app') {
                         row.style.setProperty('display', 'none', 'important');
                         return;
                     }
@@ -1038,6 +1237,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Initialize Theme Manager & Tools Button
     ThemeManager.init();
+
+    // Initialize Desktop Sidebar Collapse Manager (Fullscreen Mode)
+    SidebarManager.init();
 
     // Mobile menu toggle & drawer handling
     const sidebar = document.querySelector('.sidebar');

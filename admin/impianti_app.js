@@ -18,6 +18,10 @@ document.addEventListener('DOMContentLoaded', () => {
     // Initialize Map with a global view
     // Starting coordinates (somewhere above the Atlantic/Equator for a globe view)
     const map = L.map('map').setView([0, -20], 2);
+    window._geLeafletMap = map;
+    window.addEventListener('resize', () => {
+        map.invalidateSize();
+    });
 
     // Add Esri WorldImagery tiles for a realistic geographic look
     L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {

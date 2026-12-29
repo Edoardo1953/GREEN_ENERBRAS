@@ -8,7 +8,7 @@
     <link rel="apple-touch-icon" href="Loghi/Green Enerbras solo logo.png">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="../style.css?v=321">
+    <link rel="stylesheet" href="../style.css?v=324">
     <style>
         .tabs { display: flex; gap: 1rem; margin-bottom: 2rem; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 1rem; }
         .tab-btn { background: none; border: none; color: var(--text-muted); font-size: 1.1rem; font-weight: 600; cursor: pointer; padding: 0.5rem 1rem; border-radius: 8px; transition: all 0.3s; }
@@ -51,9 +51,9 @@
     </style>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
-    <script src="../auth.js?v=341"></script>
+    <script src="../auth.js?v=344"></script>
     <script>Auth.requireRole(['admin', 'partner', 'visitor']);</script>
-    <script src="../i18n.js?v=302"></script>
+    <script src="../i18n.js?v=314"></script>
 </head>
 <body>
     <div class="app-container">
@@ -88,6 +88,9 @@
                 <div class="nav-item-row" data-page="media">
                     <a href="media.html" class="nav-item"><i class="fa-solid fa-photo-film text-cyan"></i> <span data-i18n="nav_media">Foto & Video</span></a>
                     <button type="button" class="nav-eye-btn visible" data-page="media" data-visible="true" onclick="Auth.togglePageVisibility('media')" title="Visibile a USER (Clicca per bloccare)"><i class="fa-solid fa-eye" style="color: #10b981;"></i></button>
+                </div>
+                <div class="nav-item-row" data-page="tristar_app">
+                    <a href="https://tristar-scp-6ek9.vercel.app/" target="TriStarSCPApp" onclick="return Auth.openTriStarApp(event)" class="nav-item" title="Apri App Tri Star SCP (solo Admin)"><i class="fa-solid fa-star text-amber"></i> <span data-i18n="nav_tristar_app">App Tri Star</span> <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 0.72rem; opacity: 0.65; margin-left: auto; width: auto;"></i></a>
                 </div>
                 <div style="height: 1px; background: rgba(255,255,255,0.1); margin: 0.8rem 0;"></div>
                 <div class="nav-item-row" data-page="risultati">
