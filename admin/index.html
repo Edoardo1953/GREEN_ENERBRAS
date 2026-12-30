@@ -12,7 +12,7 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.0.0"></script>
     <!-- Custom CSS -->
-    <link rel="stylesheet" href="../style.css?v=324">
+    <link rel="stylesheet" href="../style.css?v=325">
 
     <link rel="manifest" href="../manifest.json">
     <link rel="apple-touch-icon" href="Loghi/Green Enerbras solo logo.png">
@@ -156,15 +156,15 @@
                     <div class="kpi-roi-row" style="display: flex; justify-content: space-between; align-items: center; background: rgba(255,255,255,0.05); padding: 0.45rem 0.65rem; border-radius: 6px;">
                         <span style="font-size: 0.85rem; color: var(--text-muted);" data-i18n="kpi_roi_in_corso">In corso 2025/2026</span>
                         <div style="display: flex; align-items: center; gap: 0.45rem;">
-                            <span id="kpi-roi-current" style="font-weight: bold; font-size: 1.05rem; color: var(--text-main);">12.5%</span>
-                            <button id="edit-roi-current-btn" style="background: none; border: none; color: #10b981; cursor: pointer;" title="Modifica ROI in corso"><i class="fa-solid fa-pencil"></i></button>
+                            <span id="kpi-roi-current" style="font-weight: bold; font-size: 1.05rem; color: var(--text-main);">5.00%</span>
+                            <button type="button" id="edit-roi-current-btn" style="background: none; border: none; color: #10b981; cursor: pointer;" title="Modifica ROI in corso"><i class="fa-solid fa-pencil"></i></button>
                         </div>
                     </div>
                     <div class="kpi-roi-row" style="display: flex; justify-content: space-between; align-items: center; background: rgba(255,255,255,0.05); padding: 0.45rem 0.65rem; border-radius: 6px;">
                         <span style="font-size: 0.85rem; color: var(--text-muted);" data-i18n="kpi_roi_a_regime">A regime</span>
                         <div style="display: flex; align-items: center; gap: 0.45rem;">
-                            <span id="kpi-roi-future" style="font-weight: bold; font-size: 1.05rem; color: var(--text-main);">12.5%</span>
-                            <button id="edit-roi-future-btn" style="background: none; border: none; color: #10b981; cursor: pointer;" title="Modifica ROI a regime"><i class="fa-solid fa-pencil"></i></button>
+                            <span id="kpi-roi-future" style="font-weight: bold; font-size: 1.05rem; color: var(--text-main);">19.50%</span>
+                            <button type="button" id="edit-roi-future-btn" style="background: none; border: none; color: #10b981; cursor: pointer;" title="Modifica ROI a regime"><i class="fa-solid fa-pencil"></i></button>
                         </div>
                     </div>
                 </div>
@@ -232,7 +232,8 @@
     <script src="../data.js?v=202609121116"></script>
     <script src="aml_data.js?v=300"></script>
     <!-- App logic -->
-    <script src="app.js?v=48"></script>
+    <script src="../roi_config.js?v=202612301810"></script>
+    <script src="app.js?v=50"></script>
 </body>
 </html>
 

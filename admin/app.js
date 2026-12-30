@@ -383,52 +383,265 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Gestione Modifica ROI (In corso e A regime)
     const defaultROI = "12.5%";
+    const roiConfig = (typeof window !== 'undefined' && window.ROI_CONFIG) ? window.ROI_CONFIG : null;
+    const roiConfigVersion = (roiConfig && roiConfig.version) ? String(roiConfig.version) : '';
     const roiKpiCurrent = document.getElementById('kpi-roi-current');
     const roiKpiFuture = document.getElementById('kpi-roi-future');
     const editRoiCurrentBtn = document.getElementById('edit-roi-current-btn');
     const editRoiFutureBtn = document.getElementById('edit-roi-future-btn');
 
-    if (typeof db !== 'undefined') {
+    function readWindowNameRoiOverrides() {
+        try {
+            if (window.name && window.name.startsWith('{')) {
+                const nameObj = JSON.parse(window.name);
+                if (nameObj && typeof nameObj === 'object' && nameObj.roiOverrides && typeof nameObj.roiOverrides === 'object') {
+                    return nameObj.roiOverrides;
+                }
+            }
+        } catch (e) {}
+        return {};
+    }
+
+    function writeWindowNameRoiOverride(key, value, isOverride) {
+        try {
+            let nameObj = {};
+            if (window.name && window.name.startsWith('{')) {
+                try {
+                    const parsed = JSON.parse(window.name);
+                    if (parsed && typeof parsed === 'object') nameObj = parsed;
+                } catch (e) {}
+            }
+            if (!nameObj.roiOverrides || typeof nameObj.roiOverrides !== 'object') {
+                nameObj.roiOverrides = {};
+            }
+            nameObj.roiOverrides[key] = { value: value, override: Boolean(isOverride), version: roiConfigVersion };
+            window.name = JSON.stringify(nameObj);
+        } catch (e) {}
+    }
+
+    function getLocalRoiOverride(key) {
+        try {
+            if (localStorage.getItem(key + '_local_override') === '1' &&
+                (localStorage.getItem(key + '_override_version') || '') === roiConfigVersion) {
+                const val = localStorage.getItem(key);
+                if (val) return val;
+            }
+        } catch (e) {}
+        const overrides = readWindowNameRoiOverrides();
+        if (overrides[key] && overrides[key].override === true &&
+            (overrides[key].version || '') === roiConfigVersion && overrides[key].value) {
+            return overrides[key].value;
+        }
+        return null;
+    }
+
+    function setLocalRoiOverride(key, value, isOverride) {
+        try {
+            localStorage.setItem(key, value);
+            if (isOverride) {
+                localStorage.setItem(key + '_local_override', '1');
+                localStorage.setItem(key + '_override_version', roiConfigVersion);
+            } else {
+                localStorage.removeItem(key + '_local_override');
+                localStorage.removeItem(key + '_override_version');
+            }
+        } catch (e) {}
+        writeWindowNameRoiOverride(key, value, isOverride);
+    }
+
+    function resolveRoiValue(key, remoteVal) {
+        const localOverride = getLocalRoiOverride(key);
+        if (localOverride) return localOverride;
+        if (roiConfig && roiConfig[key]) return roiConfig[key];
+        if (remoteVal) return remoteVal;
+        let storedVal = null;
+        try {
+            storedVal = localStorage.getItem(key);
+        } catch (e) {}
+        return storedVal || defaultROI;
+    }
+
+    function formatRoiValue(raw) {
+        if (raw === null || raw === undefined) return null;
+        const cleaned = String(raw).trim().replace(/,/g, '.').replace(/\s+/g, '');
+        if (!cleaned) return null;
+        const numericPart = cleaned.endsWith('%') ? cleaned.slice(0, -1) : cleaned;
+        if (!/^-?\d+(\.\d+)?$/.test(numericPart)) return null;
+        return `${numericPart}%`;
+    }
+
+    function showRoiToast(message, variant) {
+        let toast = document.getElementById('ge-roi-toast');
+        if (!toast) {
+            toast = document.createElement('div');
+            toast.id = 'ge-roi-toast';
+            toast.style.position = 'fixed';
+            toast.style.top = '30px';
+            toast.style.right = '30px';
+            toast.style.padding = '12px 18px';
+            toast.style.borderRadius = '10px';
+            toast.style.color = '#fff';
+            toast.style.fontWeight = '600';
+            toast.style.fontSize = '0.92rem';
+            toast.style.zIndex = '999999';
+            toast.style.boxShadow = '0 12px 30px rgba(0,0,0,0.45)';
+            toast.style.transition = 'opacity 0.25s ease, transform 0.25s ease';
+            toast.style.maxWidth = '380px';
+            toast.style.lineHeight = '1.35';
+            toast.style.pointerEvents = 'none';
+            document.body.appendChild(toast);
+        }
+        if (variant === 'success') {
+            toast.style.background = '#059669';
+            toast.style.border = '1px solid #34d399';
+        } else if (variant === 'warning') {
+            toast.style.background = '#d97706';
+            toast.style.border = '1px solid #fbbf24';
+        } else {
+            toast.style.background = '#dc2626';
+            toast.style.border = '1px solid #f87171';
+        }
+        toast.textContent = message;
+        toast.style.opacity = '1';
+        toast.style.transform = 'translateY(0)';
+        clearTimeout(window._geRoiToastTimeout);
+        window._geRoiToastTimeout = setTimeout(() => {
+            toast.style.opacity = '0';
+            toast.style.transform = 'translateY(-12px)';
+        }, 3500);
+    }
+
+    // Popolamento iniziale immediato
+    if (roiKpiCurrent) roiKpiCurrent.textContent = resolveRoiValue('project_roi_current', null);
+    if (roiKpiFuture) roiKpiFuture.textContent = resolveRoiValue('project_roi_future', null);
+
+    if (typeof db !== 'undefined' && db) {
         db.ref('settings/project_roi_current').on('value', snap => {
-            if (roiKpiCurrent) roiKpiCurrent.textContent = snap.val() || localStorage.getItem('project_roi_current') || defaultROI;
+            if (roiKpiCurrent) roiKpiCurrent.textContent = resolveRoiValue('project_roi_current', snap.val());
+        }, err => {
+            console.warn('Firebase ROI current read error:', err);
         });
         db.ref('settings/project_roi_future').on('value', snap => {
-            if (roiKpiFuture) roiKpiFuture.textContent = snap.val() || localStorage.getItem('project_roi_future') || defaultROI;
-        });
-    } else {
-        if (roiKpiCurrent) roiKpiCurrent.textContent = localStorage.getItem('project_roi_current') || defaultROI;
-        if (roiKpiFuture) roiKpiFuture.textContent = localStorage.getItem('project_roi_future') || defaultROI;
-    }
-
-    if (editRoiCurrentBtn) {
-        editRoiCurrentBtn.addEventListener('click', () => {
-            const currentVal = roiKpiCurrent.textContent.replace('%', '');
-            const newVal = prompt("Inserisci il ROI per l'esercizio in corso (es. 12.5):", currentVal);
-            if (newVal !== null && newVal.trim() !== '') {
-                const formattedVal = newVal.replace(',', '.') + (newVal.includes('%') ? '' : '%');
-                if (typeof db !== 'undefined') {
-                    db.ref('settings/project_roi_current').set(formattedVal);
-                }
-                localStorage.setItem('project_roi_current', formattedVal);
-                roiKpiCurrent.textContent = formattedVal;
-            }
+            if (roiKpiFuture) roiKpiFuture.textContent = resolveRoiValue('project_roi_future', snap.val());
+        }, err => {
+            console.warn('Firebase ROI future read error:', err);
         });
     }
 
-    if (editRoiFutureBtn) {
-        editRoiFutureBtn.addEventListener('click', () => {
-            const currentVal = roiKpiFuture.textContent.replace('%', '');
-            const newVal = prompt("Inserisci il ROI a regime per gli anni seguenti (es. 12.5):", currentVal);
-            if (newVal !== null && newVal.trim() !== '') {
-                const formattedVal = newVal.replace(',', '.') + (newVal.includes('%') ? '' : '%');
-                if (typeof db !== 'undefined') {
-                    db.ref('settings/project_roi_future').set(formattedVal);
-                }
-                localStorage.setItem('project_roi_future', formattedVal);
-                roiKpiFuture.textContent = formattedVal;
+    function attachInlineRoiEditor(btn, valueEl, storageKey) {
+        if (!btn || !valueEl) return;
+        btn.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            const container = btn.parentElement;
+            if (!container) return;
+
+            const existingEditor = container.querySelector('.roi-inline-editor');
+            if (existingEditor) {
+                const existingInput = existingEditor.querySelector('.roi-inline-input');
+                if (existingInput) existingInput.focus();
+                return;
             }
+
+            const currentVal = valueEl.textContent.replace('%', '').trim();
+            valueEl.style.display = 'none';
+            btn.style.display = 'none';
+
+            const editor = document.createElement('div');
+            editor.className = 'roi-inline-editor';
+
+            const input = document.createElement('input');
+            input.type = 'text';
+            input.className = 'roi-inline-input';
+            input.setAttribute('inputmode', 'decimal');
+            input.value = currentVal;
+
+            const saveBtn = document.createElement('button');
+            saveBtn.type = 'button';
+            saveBtn.className = 'roi-inline-save';
+            saveBtn.title = 'Salva';
+            saveBtn.innerHTML = '<i class="fa-solid fa-check"></i>';
+
+            const cancelBtn = document.createElement('button');
+            cancelBtn.type = 'button';
+            cancelBtn.className = 'roi-inline-cancel';
+            cancelBtn.title = 'Annulla';
+            cancelBtn.innerHTML = '<i class="fa-solid fa-xmark"></i>';
+
+            editor.appendChild(input);
+            editor.appendChild(saveBtn);
+            editor.appendChild(cancelBtn);
+            container.appendChild(editor);
+
+            input.focus();
+            input.select();
+
+            const closeEditor = () => {
+                if (editor.parentNode) editor.parentNode.removeChild(editor);
+                valueEl.style.display = '';
+                btn.style.display = '';
+            };
+
+            const commitEdit = () => {
+                const formattedVal = formatRoiValue(input.value);
+                if (!formattedVal) {
+                    input.style.borderColor = '#ef4444';
+                    showRoiToast("Inserisci un valore numerico valido (es. 8.5)", "error");
+                    input.focus();
+                    return;
+                }
+
+                setLocalRoiOverride(storageKey, formattedVal, true);
+                valueEl.textContent = formattedVal;
+                closeEditor();
+
+                if (typeof db !== 'undefined' && db) {
+                    db.ref('settings/' + storageKey).set(formattedVal)
+                        .then(() => {
+                            if (roiConfig && roiConfig[storageKey]) {
+                                setLocalRoiOverride(storageKey, formattedVal, true);
+                            } else {
+                                setLocalRoiOverride(storageKey, formattedVal, false);
+                            }
+                            showRoiToast("Target ROI aggiornato e sincronizzato sul cloud.", "success");
+                        })
+                        .catch(err => {
+                            console.warn("Salvataggio ROI su Firebase non consentito, salvato localmente:", err);
+                            if (valueEl) valueEl.textContent = formattedVal;
+                            showRoiToast("Target ROI salvato localmente (cloud Firebase in sola lettura).", "warning");
+                        });
+                } else {
+                    showRoiToast("Target ROI salvato localmente.", "success");
+                }
+            };
+
+            saveBtn.addEventListener('click', (ev) => {
+                ev.preventDefault();
+                ev.stopPropagation();
+                commitEdit();
+            });
+
+            cancelBtn.addEventListener('click', (ev) => {
+                ev.preventDefault();
+                ev.stopPropagation();
+                closeEditor();
+            });
+
+            input.addEventListener('keydown', (ev) => {
+                if (ev.key === 'Enter') {
+                    ev.preventDefault();
+                    commitEdit();
+                } else if (ev.key === 'Escape') {
+                    ev.preventDefault();
+                    ev.stopPropagation();
+                    closeEditor();
+                }
+            });
         });
     }
+
+    attachInlineRoiEditor(editRoiCurrentBtn, roiKpiCurrent, 'project_roi_current');
+    attachInlineRoiEditor(editRoiFutureBtn, roiKpiFuture, 'project_roi_future');
 });
 
 // ==========================================

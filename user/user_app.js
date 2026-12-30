@@ -257,19 +257,58 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Target ROI
     const defaultROI = "12.5%";
+    const roiConfig = (typeof window !== 'undefined' && window.ROI_CONFIG) ? window.ROI_CONFIG : null;
+    const roiConfigVersion = (roiConfig && roiConfig.version) ? String(roiConfig.version) : '';
     const roiKpiUserCurrent = document.getElementById('kpi-roi-user-current');
     const roiKpiUserFuture = document.getElementById('kpi-roi-user-future');
 
+    function getLocalRoiOverride(key) {
+        try {
+            if (localStorage.getItem(key + '_local_override') === '1' &&
+                (localStorage.getItem(key + '_override_version') || '') === roiConfigVersion) {
+                const val = localStorage.getItem(key);
+                if (val) return val;
+            }
+        } catch (e) {}
+        try {
+            if (window.name && window.name.startsWith('{')) {
+                const nameObj = JSON.parse(window.name);
+                const entry = nameObj && nameObj.roiOverrides && nameObj.roiOverrides[key];
+                if (entry && entry.override === true &&
+                    (entry.version || '') === roiConfigVersion && entry.value) {
+                    return entry.value;
+                }
+            }
+        } catch (e) {}
+        return null;
+    }
+
+    function resolveRoiValue(key, remoteVal) {
+        const localOverride = getLocalRoiOverride(key);
+        if (localOverride) return localOverride;
+        if (roiConfig && roiConfig[key]) return roiConfig[key];
+        if (remoteVal) return remoteVal;
+        let storedVal = null;
+        try {
+            storedVal = localStorage.getItem(key);
+        } catch (e) {}
+        return storedVal || defaultROI;
+    }
+
+    if (roiKpiUserCurrent) roiKpiUserCurrent.textContent = resolveRoiValue('project_roi_current', null);
+    if (roiKpiUserFuture) roiKpiUserFuture.textContent = resolveRoiValue('project_roi_future', null);
+
     if (typeof db !== 'undefined' && db) {
         db.ref('settings/project_roi_current').on('value', snap => {
-            if (roiKpiUserCurrent) roiKpiUserCurrent.textContent = snap.val() || localStorage.getItem('project_roi_current') || defaultROI;
+            if (roiKpiUserCurrent) roiKpiUserCurrent.textContent = resolveRoiValue('project_roi_current', snap.val());
+        }, err => {
+            console.warn('Firebase ROI current read error:', err);
         });
         db.ref('settings/project_roi_future').on('value', snap => {
-            if (roiKpiUserFuture) roiKpiUserFuture.textContent = snap.val() || localStorage.getItem('project_roi_future') || defaultROI;
+            if (roiKpiUserFuture) roiKpiUserFuture.textContent = resolveRoiValue('project_roi_future', snap.val());
+        }, err => {
+            console.warn('Firebase ROI future read error:', err);
         });
-    } else {
-        if (roiKpiUserCurrent) roiKpiUserCurrent.textContent = localStorage.getItem('project_roi_current') || defaultROI;
-        if (roiKpiUserFuture) roiKpiUserFuture.textContent = localStorage.getItem('project_roi_future') || defaultROI;
     }
 
     // 8. Anonymous Shareholder Table & Pie Chart

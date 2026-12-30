@@ -1255,6 +1255,61 @@ body.theme-light .kpi-card div:has(#kpi-roi-user-future) {
     border: 1px solid #e2e8f0 !important;
 }
 
+/* ROI Inline Editor */
+.roi-inline-editor {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    background: transparent !important;
+    border: none !important;
+    padding: 0 !important;
+}
+
+.roi-inline-input {
+    width: 72px;
+    padding: 0.2rem 0.4rem;
+    border-radius: 5px;
+    border: 1px solid #10b981;
+    background: rgba(15, 23, 42, 0.85);
+    color: #f8fafc;
+    font-weight: 700;
+    font-size: 0.95rem;
+    text-align: right;
+    outline: none;
+}
+
+body.theme-light .roi-inline-input {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    border-color: #10b981 !important;
+}
+
+.roi-inline-save {
+    background: #10b981;
+    color: #fff;
+    border: none;
+    border-radius: 5px;
+    width: 26px;
+    height: 26px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.roi-inline-cancel {
+    background: rgba(239, 68, 68, 0.18);
+    color: #ef4444;
+    border: 1px solid rgba(239, 68, 68, 0.35);
+    border-radius: 5px;
+    width: 26px;
+    height: 26px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
 body.theme-light .kpi-card div[style*="border-top"] {
     border-top-color: rgba(15, 23, 42, 0.1) !important;
 }
