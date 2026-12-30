@@ -633,6 +633,68 @@ document.addEventListener('DOMContentLoaded', () => {
             window.myChart = new Chart(ctx.getContext('2d'), {
                 type: 'bar',
                 data: { labels, datasets },
+                plugins: [{
+                    id: 'topTotalProdBarPlugin',
+                    afterDatasetsDraw(chart) {
+                        const ctx = chart.ctx;
+                        const yScale = chart.scales.y;
+                        if (!yScale || !chart.data.datasets || chart.data.datasets.length === 0) return;
+
+                        let firstVisibleMeta = null;
+                        for (let i = 0; i < chart.data.datasets.length; i++) {
+                            if (chart.isDatasetVisible(i)) {
+                                const meta = chart.getDatasetMeta(i);
+                                if (meta && meta.data && meta.data.length > 0) {
+                                    firstVisibleMeta = meta;
+                                    break;
+                                }
+                            }
+                        }
+                        if (!firstVisibleMeta) return;
+
+                        const dataTheme = document.documentElement.getAttribute('data-theme');
+                        const isLight = dataTheme
+                            ? dataTheme === 'light'
+                            : (document.body.classList.contains('theme-light') ||
+                               (typeof ThemeManager !== 'undefined' && typeof ThemeManager.getTheme === 'function' && ThemeManager.getTheme() === 'light'));
+
+                        chart.data.labels.forEach((label, index) => {
+                            let total = 0;
+                            let hasVal = false;
+                            chart.data.datasets.forEach((ds, dsIndex) => {
+                                if (!chart.isDatasetVisible(dsIndex)) return;
+                                if (ds.data && typeof ds.data[index] === 'number' && !isNaN(ds.data[index])) {
+                                    total += ds.data[index];
+                                    hasVal = true;
+                                }
+                            });
+                            if (!hasVal || total <= 0) return;
+
+                            const barElem = firstVisibleMeta.data[index];
+                            if (!barElem) return;
+
+                            const text = `${formatNumber(total)} kWh`;
+                            const x = barElem.x;
+                            const y = yScale.getPixelForValue(total);
+
+                            ctx.save();
+                            if (isLight) {
+                                ctx.fillStyle = '#0f172a';
+                                ctx.shadowColor = 'rgba(255, 255, 255, 0.9)';
+                                ctx.shadowBlur = 3;
+                            } else {
+                                ctx.fillStyle = '#ffffff';
+                                ctx.shadowColor = 'rgba(0, 0, 0, 0.8)';
+                                ctx.shadowBlur = 4;
+                            }
+                            ctx.font = 'bold 11px Inter, sans-serif';
+                            ctx.textAlign = 'center';
+                            ctx.textBaseline = 'bottom';
+                            ctx.fillText(text, x, y - 5);
+                            ctx.restore();
+                        });
+                    }
+                }],
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
