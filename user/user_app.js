@@ -283,11 +283,21 @@ document.addEventListener('DOMContentLoaded', () => {
         return null;
     }
 
-    function resolveRoiValue(key, remoteVal) {
+    const roiRemoteState = {
+        project_roi_current: { val: null, meta: null },
+        project_roi_future: { val: null, meta: null }
+    };
+
+    function resolveRoiValue(key) {
         const localOverride = getLocalRoiOverride(key);
         if (localOverride) return localOverride;
+        const remote = roiRemoteState[key] || { val: null, meta: null };
+        if (remote.meta && remote.meta.value &&
+            String(remote.meta.baseConfigVersion || '') === roiConfigVersion) {
+            return String(remote.meta.value);
+        }
         if (roiConfig && roiConfig[key]) return roiConfig[key];
-        if (remoteVal) return remoteVal;
+        if (remote.val) return remote.val;
         let storedVal = null;
         try {
             storedVal = localStorage.getItem(key);
@@ -295,19 +305,28 @@ document.addEventListener('DOMContentLoaded', () => {
         return storedVal || defaultROI;
     }
 
-    if (roiKpiUserCurrent) roiKpiUserCurrent.textContent = resolveRoiValue('project_roi_current', null);
-    if (roiKpiUserFuture) roiKpiUserFuture.textContent = resolveRoiValue('project_roi_future', null);
+    function renderRoiDisplay(key) {
+        const el = key === 'project_roi_current' ? roiKpiUserCurrent : roiKpiUserFuture;
+        if (el) el.textContent = resolveRoiValue(key);
+    }
+
+    renderRoiDisplay('project_roi_current');
+    renderRoiDisplay('project_roi_future');
 
     if (typeof db !== 'undefined' && db) {
-        db.ref('settings/project_roi_current').on('value', snap => {
-            if (roiKpiUserCurrent) roiKpiUserCurrent.textContent = resolveRoiValue('project_roi_current', snap.val());
-        }, err => {
-            console.warn('Firebase ROI current read error:', err);
-        });
-        db.ref('settings/project_roi_future').on('value', snap => {
-            if (roiKpiUserFuture) roiKpiUserFuture.textContent = resolveRoiValue('project_roi_future', snap.val());
-        }, err => {
-            console.warn('Firebase ROI future read error:', err);
+        ['project_roi_current', 'project_roi_future'].forEach(key => {
+            db.ref('settings/' + key).on('value', snap => {
+                roiRemoteState[key].val = snap.val();
+                renderRoiDisplay(key);
+            }, err => {
+                console.warn(`Firebase ROI (${key}) read error:`, err);
+            });
+            db.ref('settings/project_roi_meta/' + key).on('value', snap => {
+                roiRemoteState[key].meta = snap.val();
+                renderRoiDisplay(key);
+            }, err => {
+                console.warn(`Firebase ROI meta (${key}) read error:`, err);
+            });
         });
     }
 
