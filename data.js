@@ -59,7 +59,7 @@
                          {
                              "date":  "08/04/2025",
                              "category":  "Frais Administratives",
-                             "description":  "LÚgalisation et apostille sur documentation",
+                             "description":  "Légalisation et apostille sur documentation",
                              "partner":  "Ministere des Affaires Etrangeres et Europeennes",
                              "amount":  -40.0
                          },
@@ -773,7 +773,7 @@
                         "zona":  "PO CARNAUBA 240-A, - CARNAUBA – MONTE ALEGRE – RN – CEP 59182-000,",
                         "lotto":  "Lote nº: Q017-LOT 0239",
                         "superficie":  "200/800 mq",
-                        "investimento":  20000,
+                        "investimento":  117500,
                         "stato":  "IN PRODUZIONE",
                         "gruppo":  "A",
                         "contratto":  "Affitto",
@@ -831,7 +831,7 @@
                         "zona":  "PO CARNAUBA 240-A, - CARNAUBA – MONTE ALEGRE – RN – CEP 59182-000,",
                         "lotto":  "Lote nº: Q017-LOT 0239",
                         "superficie":  "200/800 mq",
-                        "investimento":  55772.14,
+                        "investimento":  117500,
                         "stato":  "IN PRODUZIONE",
                         "gruppo":  "A",
                         "contratto":  "Affitto",
@@ -947,7 +947,7 @@
                         "zona":  "Município de Jandaíra/RN, Rua Antônio Barbosa de Lima, Nº S/N – Centro – Jandaíra/RN",
                         "lotto":  "Lote nº: Quadra M-LOT 0020",
                         "superficie":  "200mq",
-                        "investimento":  105357.27,
+                        "investimento":  119900,
                         "stato":  "COMPLETES",
                         "gruppo":  "C",
                         "contratto":  "Affitto",
@@ -1005,7 +1005,7 @@
                         "zona":  "PO CARNAUBA 240-A, - CARNAUBA – MONTE ALEGRE – RN – CEP 59182-000,",
                         "lotto":  "Lote nº: Q017-LOT 0239",
                         "superficie":  "200/800 mq",
-                        "investimento":  0,
+                        "investimento":  117500,
                         "stato":  "IN PRODUZIONE",
                         "gruppo":  "A",
                         "contratto":  "Affitto",
@@ -1063,7 +1063,7 @@
                         "zona":  "PO CARNAUBA 240-A, - CARNAUBA – MONTE ALEGRE – RN – CEP 59182-000,",
                         "lotto":  "Lote nº: Q017-LOT 0239",
                         "superficie":  "200/800 mq",
-                        "investimento":  60071.59,
+                        "investimento":  117500,
                         "stato":  "IN PRODUZIONE",
                         "gruppo":  "A",
                         "contratto":  "Affitto",
@@ -1086,7 +1086,7 @@
                         "lng":  -35.255
                     }
                 ],
-    "lastUpdated":  "30/12/2026 18:34",
+    "lastUpdated":  "31/12/2026 15:34",
     "partners":  [
                      {
                          "detention":  0.38314176245210724,

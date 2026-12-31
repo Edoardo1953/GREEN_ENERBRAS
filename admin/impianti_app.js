@@ -171,8 +171,8 @@ document.addEventListener('DOMContentLoaded', () => {
                     </div>
                     ` : ''}
                     <div class="impianto-detail">
-                        <i class="fa-solid fa-euro-sign"></i>
-                        <span><span data-i18n="kpi_investimenti">Investimenti</span>: € ${impianto.investimento.toLocaleString('it-IT')}</span>
+                        <i class="fa-solid fa-coins"></i>
+                        <span><span data-i18n="kpi_investimenti">Investimenti</span>: R$ ${impianto.investimento.toLocaleString('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
                     </div>
                     ${(impianto.lat && impianto.lng) ? `
                     <div class="impianto-detail" style="cursor: pointer; color: #10b981; transition: color 0.3s; margin-top: 0.5rem; border-top: 1px dashed rgba(255,255,255,0.1); padding-top: 0.5rem;" onmouseover="this.style.color='#34d399'" onmouseout="this.style.color='#10b981'" onclick="focusMap(${impianto.lat}, ${impianto.lng}, '${impianto.impianto}')">
