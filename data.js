@@ -59,7 +59,7 @@
                          {
                              "date":  "08/04/2025",
                              "category":  "Frais Administratives",
-                             "description":  "Légalisation et apostille sur documentation",
+                             "description":  "LÚgalisation et apostille sur documentation",
                              "partner":  "Ministere des Affaires Etrangeres et Europeennes",
                              "amount":  -40.0
                          },
@@ -1086,7 +1086,7 @@
                         "lng":  -35.255
                     }
                 ],
-    "lastUpdated":  "31/12/2026 15:34",
+    "lastUpdated":  "01/01/2027 11:51",
     "partners":  [
                      {
                          "detention":  0.38314176245210724,
